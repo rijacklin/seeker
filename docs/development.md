@@ -73,8 +73,6 @@ CI builds, tests and runs the binary on all three: [`.github/workflows/ci.yml`](
 
 ### Windows cross-build from WSL
 
-> **Not yet verified locally.** CI checks Windows with a native build in the meantime.
-
 `cargo-xwin` downloads the Microsoft C runtime and Windows SDK on first use, which means accepting
 Microsoft's license. The C code (SQLite, zstd, aws-lc) needs clang and lld.
 
@@ -91,7 +89,7 @@ rustup target add x86_64-pc-windows-msvc
 ```
 
 ```bash
-cargo xwin build --release --target x86_64-pc-windows-msvc
+cargo xwin build --release --locked --target x86_64-pc-windows-msvc
 ```
 
 WSL can run Windows programs directly, so you can check the result from WSL:
