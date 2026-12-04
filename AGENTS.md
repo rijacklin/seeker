@@ -32,5 +32,6 @@ Split modules into new crates only on the triggers listed in ADR-0003.
 
 - Record significant decisions as ADRs in `docs/adr/`. Pending decisions are tracked in its README;
   don't treat them as settled.
-- MVP smoke test: a built-in Mandelbrot job type split into tiles across the local machines, then a
-  worker disconnected on purpose to confirm its tasks are reassigned.
+- Milestones are in [`docs/roadmap.md`](docs/roadmap.md). M1 proves the core with a built-in
+  Mandelbrot job type (CPU, plus GPU via `wgpu`) across the local machines, including disconnecting a
+  worker on purpose to confirm its tasks are reassigned.

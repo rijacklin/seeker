@@ -38,8 +38,8 @@ machines or GPU toolchains by hand.
    runtimes; see [ADR-0001](adr/0001-layered-architecture-and-plugin-tiers.md).
 6. **A compromised coordinator cannot run anything a worker's owner didn't authorize.** See
    [ADR-0002](adr/0002-workers-do-not-trust-the-coordinator.md).
-7. **"Most secure" must be measurable.** No plaintext ever, no long-lived credentials, deny by
-   default, signed reproducible releases, an audit log, a published threat model, and an external
+7. **"Most secure" must be measurable.** No plaintext ever, no long-lived *bearer* credentials
+   (ADR-0005), deny by default, signed reproducible releases, an audit log, a published threat model, and an external
    audit before 1.0.
 8. **Refuse rather than pretend.** Work that can't be split, fits on no machine, or needs guarantees
    Seeker can't give is rejected with a clear reason.

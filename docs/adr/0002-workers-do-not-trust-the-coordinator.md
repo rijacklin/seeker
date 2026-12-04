@@ -1,6 +1,7 @@
 # ADR-0002: Workers do not trust the coordinator
 
-- **Status:** Accepted (one open sub-question; see "Open questions")
+- **Status:** Accepted. Its open question is resolved by
+  [ADR-0004](0004-root-of-trust-roster-and-enrollment.md).
 - **Date:** 2026-12-04
 
 ## Context
@@ -69,8 +70,9 @@ highest-value target in the system, and Seeker should not depend on it being unc
   owner holds a root key. Its fingerprint is pinned into every worker at `seeker join` (carried in the
   invite token). Changes to membership are signed by the owner key, as a roster or append-only log
   that workers verify. Precedent: Tailscale's **Tailnet Lock**, where nodes only trust node keys signed
-  by trusted lock keys, so a compromised coordination server can't add nodes. To be decided together
-  with enrollment (D4) and roles (D5).
+  by trusted lock keys, so a compromised coordination server can't add nodes.
+  **Resolved by [ADR-0004](0004-root-of-trust-roster-and-enrollment.md):** owner root keys sign a
+  hash-chained, append-only roster.
 
 ## References
 
