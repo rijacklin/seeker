@@ -1,14 +1,7 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! Seeker wire protocol: `.proto` definitions, generated gRPC code, and conversions to and from
+//! `seeker-core` types.
+//!
+//! Signed job manifests are carried as opaque bytes in an envelope and are never re-serialized
+//! for verification (ADR-0002, ADR-0003).
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+#![forbid(unsafe_code)]

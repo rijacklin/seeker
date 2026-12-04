@@ -1,0 +1,17 @@
+//! `seeker`: the single Seeker binary. Roles are subcommands (`coordinator`, `worker`, `run`,
+//! `init`, `invite`, `join`, `ui`). See ADR-0003.
+//!
+//! Module rule: `coordinator` and `worker` never import each other; they share only
+//! `seeker-core` and `seeker-protocol`.
+
+#![forbid(unsafe_code)]
+
+mod cli;
+mod client;
+mod coordinator;
+mod store;
+mod worker;
+
+fn main() {
+    println!("seeker {}", env!("CARGO_PKG_VERSION"));
+}
