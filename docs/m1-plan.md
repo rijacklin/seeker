@@ -25,9 +25,19 @@ Four gRPC services in `seeker.v1`:
 
 Changes from [`m1-inputs.md`](m1-inputs.md):
 
-- `ReportTaskResult`, `ReportTaskFailure` and `ReportTaskRefused` become one call,
-  `ReportAttemptOutcome`: succeeded, failed, refused or preempted. Stale reports are rejected in one
-  place.
+- `ReportTaskResult`, `ReportTaskFailure` and `ReportTaskRefused` become one call:
+
+  ```
+  ReportAttemptOutcome(attempt ID, fencing token, outcome)
+    outcome = succeeded (signed result) | failed (reason) | refused (reason) | preempted
+  ```
+
+  - It adds the missing way to report a preemption the worker started itself (low memory,
+    `seeker worker gpu off`).
+  - Stale reports and attempts that belong to another worker are rejected in one place.
+  - It matches ADR-0011's outcome table. A new outcome later is a new option, not a new call.
+  - `ReportTaskStarted` stays separate, because the task hasn't ended. The coordinator decides
+    LOST, FENCED and CANCELLED itself, so workers never report them.
 - A task assignment carries:
   - the attempt ID and fencing token
   - the lease deadline
@@ -58,7 +68,34 @@ Changes from [`m1-inputs.md`](m1-inputs.md):
 - The parent hashes the output and signs the result. **The worker's key never reaches the child.**
 - Polite stop: the parent closes the child's stdin. After the grace period the child is killed.
   This works the same on Windows, which has no SIGTERM.
+- The runtime's `wait()` says how the task ended (ADR-0009). The worker turns that into an outcome:
+  completed → SUCCEEDED, failed or timed out → FAILED, stopped for preemption → PREEMPTED.
 - GPU detection also runs in a child process, so a driver crash can't take the worker down.
+
+## The roster in M1
+
+Only what the four-machine test needs.
+
+| In M1 | Why |
+|---|---|
+| Claiming the coordinator | The first setup step. It creates the first roster: your owner device and the coordinator. |
+| Inviting and joining workers | The only way to add the other machines |
+| Removing a device | Needed if a laptop is lost or a test goes wrong |
+| 7-day expiry and renewal | Stops a hacked coordinator hiding a removal forever. Renewal keeps the fleet running past a week. |
+
+| Later | Why it can wait |
+|---|---|
+| Inviting other people | M1 has one person. Still in the MVP (ADR-0007), just after M1. |
+| Key rotation every 90 days | M1 won't run for 90 days |
+| Recovery code | If the owner laptop is lost during M1, set the test fleet up again |
+| Changing root keys with 2 approvals | M1 has one root key |
+| Keys locked in a TPM or Secure Enclave | Each platform needs its own code. M1 uses the OS keychain. |
+
+- Each later feature is a new kind of roster entry, so adding it doesn't change the format.
+- A worker that sees an entry kind it doesn't know **rejects the whole roster**. Skipping the entry
+  could mean missing a removal. So workers must be updated before a new entry kind is used.
+- Machines without a keychain service (e.g. Linux without a desktop) fall back to a key file only
+  the owner can read, with a warning.
 
 ## Build order
 
@@ -90,15 +127,3 @@ The riskiest parts come first. Everything after step 4 runs end to end.
   preemption with `seeker worker gpu off` while a task runs.
 - **The worker checks capacity itself too.** If the coordinator overcommits it, the worker refuses
   the task.
-
-## To confirm
-
-Proposed but not yet agreed:
-
-- **The roster in M1:**
-  - **In:** claiming the coordinator, inviting and joining workers, removing a device, the 7-day
-    expiry and its renewal.
-  - **Later:** inviting other people, automatic key rotation, the recovery code, changing root keys
-    with 2 approvals, and keys locked in a TPM or Secure Enclave. M1 keeps keys in the OS keychain.
-- **`Runtime` trait:** add `wait()` to get a task's exit result; ADR-0009 doesn't have one.
-- **Merging the three report calls** into `ReportAttemptOutcome`.

@@ -1,6 +1,6 @@
 # ADR-0009: Runtime contract and task execution
 
-- **Status:** Accepted
+- **Status:** Accepted. Amended on 2026-12-04: section 1 adds `wait()`.
 - **Date:** 2026-12-04
 
 ## Context
@@ -18,9 +18,22 @@ that apply to all of them.
 detect()                        -> attributes   // what this machine can do for this runtime (ADR-0008)
 prepare(task)                   -> Env          // resolve, fetch, cache: accelerator resolution lives here
 run(env, limits, permissions)   -> Handle       // isolation lives here
+wait(handle)                    -> ExitReport   // how the task ended (amendment, see below)
 preempt(handle, grace) / cancel(handle)
 isolation_tier()                -> Tier
 ```
+
+**Amendment: `wait()`.** The original trait could start and stop a task but had no way to learn
+that it had finished, or how. `wait()` returns an `ExitReport`:
+
+- how the task ended: completed, failed, stopped for preemption, stopped for cancellation, or timed
+  out
+- the exit code and the last lines of error output
+- where the output file is
+
+The runtime reports how the task ended because only the code that stopped a process knows why. A
+killed process looks the same whatever the reason, and guessing from the exit code could charge a
+preemption to the retry budget (ADR-0011).
 
 ### 2. Every task runs in its own process, from day one
 
