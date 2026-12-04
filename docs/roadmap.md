@@ -5,6 +5,9 @@ Milestones, in order. Each one ends with something that runs. See [`vision.md`](
 
 ## M1: Prove the core
 
+Planning inputs (fleet, development setup, Mandelbrot details, protocol operations):
+[`m1-inputs.md`](m1-inputs.md).
+
 - The golden path: `seeker coordinator up` → `seeker init --claim` → `seeker invite` → `seeker join`
   → `seeker run`.
 - Coordinator, worker and client, with mTLS, the signed roster, and signed manifests and results.
