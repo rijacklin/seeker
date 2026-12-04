@@ -1,6 +1,7 @@
 # ADR-0003: Starting workspace and rules for splitting crates
 
-- **Status:** Accepted
+- **Status:** Accepted. The version rule in section 2 is refined by
+  [ADR-0013](0013-signed-data-format-and-checking.md).
 - **Date:** 2026-12-04
 
 ## Context
