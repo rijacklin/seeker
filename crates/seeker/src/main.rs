@@ -12,6 +12,12 @@ mod coordinator;
 mod store;
 mod worker;
 
-fn main() {
-    println!("seeker {}", env!("CARGO_PKG_VERSION"));
+fn main() -> std::process::ExitCode {
+    match cli::print_build_info() {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("seeker: {error}");
+            std::process::ExitCode::FAILURE
+        }
+    }
 }

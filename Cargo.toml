@@ -9,3 +9,13 @@ edition = "2024"
 [workspace.dependencies]
 seeker-core = { path = "crates/seeker-core" }
 seeker-protocol = { path = "crates/seeker-protocol" }
+
+# Protocol: protobuf compiled in pure Rust, so no `protoc` install is needed.
+prost = "0.14.6"
+protox = "0.10.0"
+tonic-prost-build = "0.14.9"
+
+# Native-code dependencies: the usual cross-build risks, checked on every OS in CI.
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std"] }
+zstd = "0.14.5"

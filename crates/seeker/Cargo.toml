@@ -6,3 +6,6 @@ edition.workspace = true
 [dependencies]
 seeker-core.workspace = true
 seeker-protocol.workspace = true
+rusqlite.workspace = true
+rustls.workspace = true
+zstd.workspace = true
