@@ -5,3 +5,8 @@ edition.workspace = true
 
 [dependencies]
 seeker-core.workspace = true
+prost.workspace = true
+
+[build-dependencies]
+protox.workspace = true
+tonic-prost-build.workspace = true

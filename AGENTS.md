@@ -35,3 +35,5 @@ Split modules into new crates only on the triggers listed in ADR-0003.
 - Milestones are in [`docs/roadmap.md`](docs/roadmap.md). M1 proves the core with a built-in
   Mandelbrot job type (CPU, plus GPU via `wgpu`) across the local machines, including disconnecting a
   worker on purpose to confirm its tasks are reassigned.
+- Build, check and cross-build instructions: [`docs/development.md`](docs/development.md). Run
+  `scripts/check-architecture.sh` before pushing.

@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package seeker.v1;
+
+// A signed item: a job, result, roster entry or roster renewal (ADR-0013).
+//
+// `payload` holds the exact signed bytes. It is never re-encoded, and its signatures are checked
+// before it is decoded.
+message Envelope {
+  // What the payload is, with its version, e.g. "application/vnd.seeker.job.v1+protobuf".
+  // A checker only accepts the kind it expects.
+  string kind = 1;
+  bytes payload = 2;
+  // Each signature covers `kind` and `payload`.
+  repeated Signature signatures = 3;
+}
+
+message Signature {
+  // Identifies the signing key in the roster. The key's algorithm comes from its roster entry,
+  // never from this message.
+  bytes key_id = 1;
+  bytes signature = 2;
+}
