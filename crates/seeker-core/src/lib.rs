@@ -1,14 +1,7 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! The Seeker core layer (ADR-0001): jobs, tasks, attempts, state machines, requirement matching,
+//! manifest signing and verification, and the extension interfaces (`JobType`, `Runtime`, `Store`).
+//!
+//! This crate is pure: no async runtime, network, filesystem or gRPC code. Everything that
+//! performs I/O lives in the `seeker` binary crate. See ADR-0003.
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+#![forbid(unsafe_code)]

@@ -1,6 +1,8 @@
 [package]
 name = "seeker-core"
-version = "0.1.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
 
+# Must stay pure: no async runtime, network, filesystem or gRPC dependencies.
+# See docs/adr/0003-starting-workspace-and-crate-split-rules.md.
 [dependencies]

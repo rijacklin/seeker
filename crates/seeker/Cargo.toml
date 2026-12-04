@@ -1,0 +1,8 @@
+[package]
+name = "seeker"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+seeker-core.workspace = true
+seeker-protocol.workspace = true
