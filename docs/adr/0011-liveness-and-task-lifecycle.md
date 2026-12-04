@@ -1,6 +1,7 @@
 # ADR-0011: Liveness and task lifecycle
 
-- **Status:** Accepted
+- **Status:** Accepted. The signed result in section 5 is extended by
+  [ADR-0014](0014-task-integrity-and-identity.md).
 - **Date:** 2026-12-04
 
 ## Context

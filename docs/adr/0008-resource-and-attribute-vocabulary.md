@@ -1,6 +1,6 @@
 # ADR-0008: Resource and attribute vocabulary
 
-- **Status:** Accepted
+- **Status:** Accepted. Extended by [ADR-0015](0015-resource-options.md) (resource options).
 - **Date:** 2026-12-04
 
 ## Context

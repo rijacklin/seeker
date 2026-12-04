@@ -1,6 +1,7 @@
 # ADR-0004: Root of trust, roster and enrollment
 
-- **Status:** Accepted (sub-questions listed under "Pending")
+- **Status:** Accepted (sub-questions listed under "Pending"). Section 3 is refined by
+  [ADR-0016](0016-tls-identity-and-swappable-security.md).
 - **Date:** 2026-12-04
 - **Resolves:** the open question in [ADR-0002](0002-workers-do-not-trust-the-coordinator.md)
 

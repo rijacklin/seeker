@@ -22,6 +22,10 @@ North star: [`../vision.md`](../vision.md). Milestones: [`../roadmap.md`](../roa
 | [0010](0010-storage-drivers-and-mvp-data-security.md) | Storage drivers and MVP data security |
 | [0011](0011-liveness-and-task-lifecycle.md) | Liveness and task lifecycle |
 | [0012](0012-capacity-and-permissions.md) | Capacity and permissions |
+| [0013](0013-signed-data-format-and-checking.md) | Signed data: format and checking |
+| [0014](0014-task-integrity-and-identity.md) | Task integrity and identity |
+| [0015](0015-resource-options.md) | Resource options |
+| [0016](0016-tls-identity-and-swappable-security.md) | TLS identity and swappable security |
 
 ## Deferred decisions
 
