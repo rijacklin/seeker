@@ -11,9 +11,9 @@ protocol operations): [`m1-inputs.md`](m1-inputs.md).
 - The golden path: `seeker coordinator up` → `seeker init --claim` → `seeker invite` → `seeker join`
   → `seeker run`.
 - Coordinator, worker and client, with mTLS, the signed roster, and signed manifests and results.
-- **Built-in Mandelbrot job type** across all four local machines:
-  - **CPU** (f64), plus **GPU via `wgpu`**: Vulkan/DX12 on the GTX 1080 and RTX 2060, Metal on the
-    Radeon 5300M, and the CPU on the i5. No CUDA and no Python.
+- **Built-in Mandelbrot job type** across all three local machines:
+  - **CPU** (f64) on every machine, plus **GPU via `wgpu`**: Vulkan/DX12 on the GTX 1080 and
+    RTX 2060, Metal on the Radeon 5300M. No CUDA and no Python.
 - What M1 proves:
   - task and worker matching (ADR-0008)
   - exclusive GPUs

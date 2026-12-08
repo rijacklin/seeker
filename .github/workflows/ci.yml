@@ -44,6 +44,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup toolchain install # version from rust-toolchain.toml
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Runners have no GPU. lavapipe (software Vulkan) lets the GPU tests run the shader on Linux;
+      # Windows has WARP built in.
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes mesa-vulkan-drivers
       - run: cargo test --workspace --locked
       # Runs the binary, which calls into every native-code library, to prove it works on this OS.
-      - run: cargo run --locked --package seeker
+      - run: cargo run --locked --package seeker -- info
+      - run: cargo run --locked --package seeker -- dev gpus
+      - run: cargo run --locked --package seeker -- dev mandelbrot --device cpu --width 256 --height 256

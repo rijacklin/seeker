@@ -6,6 +6,11 @@ edition.workspace = true
 [dependencies]
 seeker-core.workspace = true
 seeker-protocol.workspace = true
+bytemuck.workspace = true
+clap.workspace = true
+png.workspace = true
+pollster.workspace = true
 rusqlite.workspace = true
 rustls.workspace = true
+wgpu.workspace = true
 zstd.workspace = true
