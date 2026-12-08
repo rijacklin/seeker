@@ -74,7 +74,7 @@ Changes from [`m1-inputs.md`](m1-inputs.md):
 
 ## The roster in M1
 
-Only what the four-machine test needs.
+Only what the three-machine test needs.
 
 | In M1 | Why |
 |---|---|
@@ -104,7 +104,7 @@ The riskiest parts come first. Everything after step 4 runs end to end.
 | # | Step | Why here |
 |---|---|---|
 | 0 | Build setup: compile `.proto` files with `protox` (nothing to install), get the Windows cross-build (`cargo-xwin`) working, add CI checks that core stays pure and that `coordinator` and `worker` don't import each other | Build trouble on Windows and macOS shows up first |
-| 1 | Mandelbrot on CPU and GPU, locally, on all four machines | Biggest platform risk |
+| 1 | Mandelbrot on CPU and GPU, locally, on all three machines | Biggest platform risk |
 | 2 | Core logic, with property tests | No I/O; everything later depends on it |
 | 3 | `.proto` files and generated code | |
 | 4 | Coordinator, worker and client talking over mTLS from the start, using a hand-written roster | An insecure mode never exists |
@@ -112,18 +112,99 @@ The riskiest parts come first. Everything after step 4 runs end to end.
 | 6 | Task child process: low priority, limits, one task per GPU, preemption | |
 | 7 | Setup commands: `coordinator up`, `init --claim`, `invite`, `join` | |
 | 8 | Fault tests: a test job type that can sleep, fail, crash or hang and that takes an input file; simulated network outages with the `turmoil` crate | |
-| 9 | Run on all four machines, the disconnect test, the image colored by worker | Milestone done |
+| 9 | Run on all three machines, the disconnect test, the image colored by worker | Milestone done |
+
+## Demo settings
+
+Measured in step 1 on all three machines. Used for the step 9 run and the disconnect test.
+
+### What the settings must do
+
+- **The disconnect test needs tasks running when a worker drops.** So workers should spend most of
+  their time in tasks that take 1–10 s. Longer tasks make the test slow, and shorter ones may finish
+  before the disconnect.
+- **Not every task can take 1–10 s.** A pixel inside the set costs `max_iterations`; a pixel
+  outside costs a few hundred at most. Any view with part of the set in it has some tiles that cost
+  thousands of times more than others. A view entirely outside the set has even tiles, but a GPU
+  tile there would need about 500 million pixels to last 1 s. Fast tiles take milliseconds, so they
+  barely count toward the time a worker spends busy.
+- **Every task pays a fixed cost:** starting the task process (ADR-0009), and for GPU tasks opening
+  the GPU, measured at 0.03–0.8 s. Views that are mostly fast tiles spend 30–40% of GPU time on that.
+  A view that is mostly inside the set keeps it near 20%.
+- **GPUs need large tiles.** A tile of a few thousand pixels can't keep a GPU busy. The GPU job uses
+  tiles of 256×256 pixels.
+- **One job uses one hardware class**, because f32 and f64 give slightly different images. A GPU is
+  about 100–350× faster than a 2-thread CPU task, so each class gets its own settings.
+
+### The settings
+
+Both jobs show the same view: seahorse valley, between the main cardioid and the period-2 bulb.
+
+| | GPU job | CPU job |
+|---|---|---|
+| Center, zoom | −0.75 + 0.1i, 4 | −0.75 + 0.1i, 4 |
+| Image | 4096 × 4096 | 2048 × 2048 |
+| Grid | 16 × 16 = 256 tasks of 256 × 256 pixels | 16 × 16 = 256 tasks of 128 × 128 pixels |
+| `max_iterations` | 5,000,000 | 100,000 |
+| Resources per task | 1 GPU | 2 CPU cores |
+| Work, most expensive task | 328 billion iterations | 1.6 billion iterations |
+| Tasks that take 1–10 s | about 180 of 256 | about 175 of 256 |
+| Whole job, all three machines | about 3.5 min | about 1 min |
+
+Measured time of the most expensive tasks (a sample of 37 tiles per machine):
+
+| Machine | GPU job | CPU job, 2 threads |
+|---|---|---|
+| Windows desktop, GTX 1080 (Vulkan) | 2.1 s | 2.9 s |
+| Arch laptop, RTX 2060 (Vulkan) | 1.7 s | 2.9 s |
+| MacBook, Radeon 5300M (Metal) | 6.7 s | 3.3 s |
+
+Workers spend over 90% of their time in tasks of 1–10 s, before per-task process costs (step 6)
+are added.
+
+### Measured speeds
+
+From `seeker dev mandelbrot`, in billions of iterations per second, on large tiles:
+
+| Machine | GPU | CPU, per thread |
+|---|---|---|
+| Windows desktop | GTX 1080: 140 (Vulkan), 144–161 (DX12) | 0.27 |
+| Arch laptop | RTX 2060: 124–188 (Vulkan) | 0.10–0.25 |
+| MacBook | Radeon 5300M: 35–48 (Metal); Intel UHD 630: 7 | 0.24 |
+
+### Checking settings again
+
+Run a sample of the tiles on each machine. `--every 7` renders every 7th tile, so the sample covers
+every row and column. `--tile-csv` writes each tile's work and time.
+
+```bash
+seeker dev mandelbrot --device gpu --width 4096 --height 4096 --center-re=-0.75 --center-im=0.1 --zoom 4 --max-iterations 5000000 --every 7
+```
+
+```bash
+seeker dev mandelbrot --device cpu --threads 2 --width 2048 --height 2048 --center-re=-0.75 --center-im=0.1 --zoom 4 --max-iterations 100000 --every 7
+```
+
+### Later
+
+- A GPU tile whose pixels have all escaped still runs every remaining slice, so a fast tile takes
+  50–150 ms instead of a few. A counter of pixels still running would let it stop early.
 
 ## Things to watch
 
-- **Mandelbrot tiles finish too fast.** A tile can take less time than starting a process and the
-  GPU, and the disconnect test needs tasks still running when a worker drops. Pick demo settings so
-  each task takes 1–10 s. Zooming in deep doesn't help, because f32 runs out of precision at about
-  100,000× zoom.
+- **Mandelbrot tiles finish too fast** at ordinary settings: a few milliseconds, less than starting
+  a process and the GPU. The demo settings below fix this. Zooming in deep doesn't help, because
+  f32 runs out of precision at a few thousand × zoom for a 4096-pixel image; the GPU refuses beyond
+  that.
 - **Linux cgroups need extra systemd setup for a normal user.** For M1: low priority and rlimits
   everywhere, Job Objects on Windows, cgroups only where they're available.
 - **Mandelbrot has no input files**, so the test job type takes one to test the input hash check.
 - **Nothing in M1 makes the coordinator preempt a task**, because there are no job priorities. Test
   preemption with `seeker worker gpu off` while a task runs.
+- **GPU watchdogs.** Windows resets the GPU if one submission runs longer than about 2 s (TDR), and
+  a 1–10 s task is longer than that. The GPU renderer runs the iteration loop in slices of about
+  2²⁹ iterations per submission and keeps each pixel's state between them. Slicing by rows instead
+  left the GPU mostly idle (30× slower at 1M iterations). The waits between slices are also where
+  a task will notice a polite stop (step 6).
 - **The worker checks capacity itself too.** If the coordinator overcommits it, the worker refuses
   the task.

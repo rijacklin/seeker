@@ -17,7 +17,7 @@ cargo test --workspace
 ```
 
 ```bash
-cargo run --package seeker
+cargo run --package seeker -- info
 ```
 
 ```bash
@@ -28,8 +28,33 @@ cargo fmt --all && cargo clippy --workspace --all-targets -- -D warnings
 scripts/check-architecture.sh
 ```
 
-`cargo run` prints the version and calls into each native-code library (TLS crypto, SQLite, zstd).
-If it prints all lines, the build works on that machine.
+`seeker info` prints the version and calls into each native-code library (TLS crypto, SQLite,
+zstd). If it prints all lines, the build works on that machine.
+
+## Trying the Mandelbrot job type
+
+`seeker dev` runs parts of Seeker on one machine, with no coordinator. Use a release build for
+timings.
+
+```bash
+cargo run --release --package seeker -- dev gpus
+```
+
+```bash
+cargo run --release --package seeker -- dev mandelbrot
+```
+
+- `dev gpus` lists the GPU adapters `wgpu` sees. Software adapters (llvmpipe, lavapipe, WARP) are
+  marked; they're only used when picked with `--adapter`.
+- `dev mandelbrot` renders on the CPU (f64) and the best GPU (f32), and writes
+  `mandelbrot-cpu.png` and `mandelbrot-gpu.png`. For each it reports tile times, speed in
+  iterations per second and output size, then how many pixels the two agree on.
+- Useful options: `--device cpu|gpu|both`, `--adapter N`, `--width`, `--height`, `--center-re`,
+  `--center-im`, `--zoom`, `--max-iterations`, `--grid` (tiles per side), `--threads`, `--every N`
+  (render a sample of the tiles), `--tile-csv` (each tile's work and time). See
+  `seeker dev mandelbrot --help`.
+- The demo settings for M1, and how they were chosen: [`m1-plan.md`](m1-plan.md#demo-settings).
+- The GPU refuses views zoomed in past what f32 can resolve, rather than return a blocky image.
 
 ## Architecture checks
 

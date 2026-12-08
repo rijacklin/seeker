@@ -11,7 +11,6 @@ significant as an ADR.
 | 1 | Windows 11 desktop (development in WSL2) | Core i5 | 16 GB | 500 GB | GTX 1080 (Pascal, sm_61, 8 GB) | Vulkan / DX12 |
 | 2 | Linux laptop | Core i7 | 16 GB | 500 GB | RTX 2060 Mobile (Turing, sm_75, 6 GB) | Vulkan |
 | 3 | MacBook Pro (Intel) | Core i7 | 16 GB | 512 GB | AMD Radeon Pro 5300M (4 GB) | Metal |
-| 4 | Linux laptop | Core i5 | 8 GB | 256 GB | none | CPU only |
 
 - These specs are approximate. **What the worker detects at startup is the source of truth.**
 - **Role suggestion (ADR-0004):** run the coordinator on the desktop, and run `seeker init --claim`

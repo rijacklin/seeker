@@ -31,7 +31,7 @@ Precedents for application-specific plugins over a generic scheduler:
 | **Job** | What the user wants | "Render frames 1–1000 of `scene.blend` at 1080p" |
 | **Job type** (plugin) | How to split, what each piece needs, how to merge | Blender job type: one task per frame, needs GPU or CPU, output is an image sequence |
 | **Task** | One unit of work: input hashes, parameters, requirements | Frame 417 |
-| **Runtime** (plugin) | How a task runs on *this* machine | Blender with OptiX on an RTX 2060, CUDA on a GTX 1080, CPU on an i5 |
+| **Runtime** (plugin) | How a task runs on *this* machine | Blender with OptiX on an RTX 2060, CUDA on a GTX 1080, CPU fallback on any machine |
 | **Worker** | Hardware, availability, owner policy | "GPU offered only when idle; my own namespace only" |
 
 The **core** owns jobs, tasks, workers, scheduling and trust. It reasons only about **resources,

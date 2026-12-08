@@ -1,1 +1,4 @@
 /target/
+
+# Images from `seeker dev mandelbrot`
+/mandelbrot-*.png

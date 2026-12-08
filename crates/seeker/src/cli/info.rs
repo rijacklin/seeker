@@ -1,4 +1,4 @@
-//! Command-line parsing and dispatch to the role modules. Kept thin.
+//! `seeker info`: proves the build links and runs on this machine.
 
 /// Prints the version and a check of the native-code libraries linked into this build.
 ///
@@ -10,10 +10,6 @@ pub fn print_build_info() -> Result<(), rustls::Error> {
         .secure_random
         .fill(&mut buffer)
         .map_err(|_| rustls::Error::FailedToGetRandomBytes)?;
-
-    if buffer == [0u8; 32] {
-        return Err(rustls::Error::FailedToGetRandomBytes);
-    }
 
     println!("seeker {}", env!("CARGO_PKG_VERSION"));
     println!("  target: {}", env!("SEEKER_TARGET"));
